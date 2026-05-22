@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24-Hour Learning Schedule Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .week-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .week-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .week-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .week-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .schedule-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .session {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .session:hover {
+            transform: translateX(5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+        
+        .session.learning { border-left-color: #667eea; }
+        .session.practice { border-left-color: #f093fb; }
+        .session.break { border-left-color: #4facfe; }
+        .session.sleep { border-left-color: #43e97b; }
+        .session.completed { background: #f0f7ff; opacity: 0.7; }
+        
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .time {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 16px;
+        }
+        
+        .topic {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .duration {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .focus {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .tips {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+            border-left: 3px solid #f093fb;
+        }
+        
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            appearance: none;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .checkbox:checked {
+            background: #667eea;
+            border-color: #667eea;
+        }
+        
+        .notification-banner {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            animation: slideDown 0.3s ease;
+        }
+        
+        .notification-banner.show {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .close-notification {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #f093fb;
+            margin-top: 10px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .modal h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-buttons button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>📚 24-Hour Learning Sprint Tracker</h1>
+                    <p style="color: #666; margin-top: 5px;">Investment Banking Mastery Program</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 14px; color: #666;">Today's Date</p>
+                    <p id="currentDate" style="font-size: 18px; font-weight: bold; color: #333;"></p>
+                </div>
+            </div>
+            
+            <div class="week-selector">
+                <span style="font-weight: 600; color: #333;">Select Week:</span>
+                <button class="week-btn active" onclick="setWeek(1)">Week 1</button>
+                <button class="week-btn" onclick="setWeek(2)">Week 2</button>
+                <button class="week-btn" onclick="setWeek(3)">Week 3</button>
+                <button class="week-btn" onclick="setWeek(4)">Week 4</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="completedCount">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCount">16</div>
+                    <div class="stat-label">Total Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="progressPercent">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="currentSession">-</div>
+                    <div class="stat-label">Current</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="notification-banner" id="notificationBanner">
+            <span id="notificationText"></span>
+            <button class="close-notification" onclick="closeNotification()">✕</button>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="enableNotifications()">🔔 Enable Notifications</button>
+            <button class="btn btn-secondary" onclick="openCustomScheduleModal()">⚙️ Customize Schedule</button>
+            <button class="btn btn-secondary" onclick="exportSchedule()">📥 Export Schedule</button>
+            <button class="btn btn-secondary" onclick="resetDay()">🔄 Reset Day</button>
+        </div>
+        
+        <div class="schedule-grid" id="scheduleContainer"></div>
+    </div>
+    
+    <div class="modal" id="customScheduleModal">
+        <div class="modal-content">
+            <h2>Add Custom Session</h2>
+            <div class="form-group">
+                <label>Time (HH:MM)</label>
+                <input type="time" id="customTime">
+            </div>
+            <div class="form-group">
+                <label>Topic</label>
+                <input type="text" id="customTopic" placeholder="e.g., DCF Modeling">
+            </div>
+            <div class="form-group">
+                <label>Duration (minutes)</label>
+                <input type="number" id="customDuration" placeholder="120">
+            </div>
+            <div class="form-group">
+                <label>Type</label>
+                <select id="customType">
+                    <option value="learning">Learning</option>
+                    <option value="practice">Practice</option>
+                    <option value="break">Break</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Notes</label>
+                <textarea id="customNotes" placeholder="Add focus points or pro tips..."></textarea>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="addCustomSession()">Add Session</button>
+                <button class="btn btn-secondary" onclick="closeModal('customScheduleModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const defaultSchedule = [
+            { time: "06:00", topic: "Wake Up & Hydrate", duration: 60, type: "break", focus: "Fresh water, light breakfast, yoga/stretching", tips: "Morning hours = peak focus" },
+            { time: "07:00", topic: "CFA L1: Financial Reporting", duration: 120, type: "learning", focus: "Balance sheet, income statement, cash flow", tips: "Draw diagrams by hand. Make this muscle memory" },
+            { time: "09:00", topic: "Break & Snack", duration: 15, type: "break", focus: "Step away. Hydrate. Walk around", tips: "Eyes need rest from screen" },
+            { time: "09:15", topic: "NSE: Corporate Finance (M&A Deal Structure)", duration: 120, type: "learning", focus: "Merger mechanics, acquisition strategies", tips: "Sketch deal structures. Understand: Who buys? Who pays?" },
+            { time: "11:15", topic: "Break & Lunch", duration: 30, type: "break", focus: "Real food. Protein + carbs", tips: "Avoid sugar crashes" },
+            { time: "11:45", topic: "Advanced Excel: Valuation Models", duration: 120, type: "learning", focus: "Build DCF model from scratch", tips: "Use S&P 500 10-K data. Build yourself" },
+            { time: "13:45", topic: "Power Break", duration: 15, type: "break", focus: "Walk. Breathe. Deep breathing", tips: "Blood flow resets mental clarity" },
+            { time: "14:00", topic: "Communication Skills: Investor Pitching", duration: 90, type: "learning", focus: "Study pitchbooks, record yourself pitching", tips: "60% of banking is communication" },
+            { time: "15:30", topic: "Accounting Drills: Journal Entries & Ratios", duration: 60, type: "practice", focus: "Solve 10 journal entries, calculate ratios", tips: "Use public company financials" },
+            { time: "16:30", topic: "Evening Snack & Reset", duration: 30, type: "break", focus: "Proper meal. Avoid sugar", tips: "Mental break—no screens for 10 mins" },
+            { time: "17:00", topic: "Reading: Investment Banking Deep Dive", duration: 120, type: "learning", focus: "Vault Guide, McKinsey reports, industry reports", tips: "Active reading > passive watching" },
+            { time: "19:00", topic: "NSE: Derivatives & Financial Instruments", duration: 90, type: "learning", focus: "Options pricing, futures, hedging strategies", tips: "Use real-world examples" },
+            { time: "20:30", topic: "Dinner & Wind Down", duration: 30, type: "break", focus: "Healthy dinner. No caffeine", tips: "Start relaxing" },
+            { time: "21:00", topic: "CFA L1: Ethics & Professional Standards", duration: 60, type: "learning", focus: "Code of Ethics, conflicts, insider trading", tips: "Memorize 3 ethical scenarios" },
+            { time: "22:00", topic: "Reflect & Plan Tomorrow", duration: 30, type: "learning", focus: "Write takeaways, plan next day", tips: "Brain consolidates during sleep" },
+            { time: "22:30", topic: "Deep Sleep", duration: 480, type: "sleep", focus: "Dark room, cool temp, no phone", tips: "Sleep = when brain consolidates learning" }
+        ];
+        
+        const weeklyVariations = {
+            1: defaultSchedule,
+            2: defaultSchedule.map(s => ({ ...s, topic: s.topic + " (Week 2 - Advanced)" })),
+            3: defaultSchedule.map(s => ({ ...s, topic: s.topic + " (Week 3 - Practice)" })),
+            4: defaultSchedule.map(s => ({ ...s, topic: s.topic + " (Week 4 - Mastery)" }))
+        };
+        
+        let currentWeek = 1;
+        let completedSessions = {};
+        let customSessions = [];
+        
+        function formatDate(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        function updateCurrentDate() {
+            document.getElementById('currentDate').textContent = formatDate(new Date());
+        }
+        
+        function setWeek(week) {
+            currentWeek = week;
+            document.querySelectorAll('.week-btn').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === week);
+            });
+            renderSchedule();
+        }
+        
+        function renderSchedule() {
+            const schedule = [...weeklyVariations[currentWeek], ...customSessions];
+            schedule.sort((a, b) => a.time.localeCompare(b.time));
+            
+            const container = document.getElementById('scheduleContainer');
+            container.innerHTML = '';
+            
+            schedule.forEach((session, idx) => {
+                const sessionEl = document.createElement('div');
+                const [hours, minutes] = session.time.split(':');
+                const endHours = String((parseInt(hours) + Math.floor(session.duration / 60)) % 24).padStart(2, '0');
+                const endMinutes = String((parseInt(minutes) + session.duration) % 60).padStart(2, '0');
+                const endTime = `${endHours}:${endMinutes}`;
+                
+                const sessionKey = `${currentWeek}-${session.time}`;
+                const isCompleted = completedSessions[sessionKey];
+                
+                sessionEl.className = `session ${session.type} ${isCompleted ? 'completed' : ''}`;
+                sessionEl.innerHTML = `
+                    <div class="session-header">
+                        <div>
+                            <div class="time">${session.time} - ${endTime}</div>
+                            <div class="topic">${session.topic}</div>
+                            <div class="duration">${session.duration} minutes</div>
+                        </div>
+                        <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''} 
+                               onchange="toggleSession('${sessionKey}', this.checked)">
+                    </div>
+                    <div class="focus">${session.focus}</div>
+                    <div class="tips">💡 ${session.tips}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                `;
+                container.appendChild(sessionEl);
+            });
+            
+            updateStats();
+        }
+        
+        function toggleSession(sessionKey, completed) {
+            if (completed) {
+                completedSessions[sessionKey] = true;
+                playNotification();
+                showNotification('✅ Session completed! Great progress!');
+            } else {
+                delete completedSessions[sessionKey];
+            }
+            saveProgress();
+            updateStats();
+            renderSchedule();
+        }
+        
+        function updateStats() {
+            const completed = Object.keys(completedSessions).length;
+            const total = document.querySelectorAll('.session').length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('progressPercent').textContent = percentage + '%';
+            
+            // Find current session
+            const now = new Date();
+            const currentTimeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            const sessions = document.querySelectorAll('.session');
+            let foundCurrent = false;
+            sessions.forEach(s => {
+                const timeText = s.querySelector('.time').textContent;
+                const [start] = timeText.split(' - ');
+                if (start === currentTimeStr && !foundCurrent) {
+                    document.getElementById('currentSession').textContent = s.querySelector('.topic').textContent.substring(0, 15);
+                    foundCurrent = true;
+                }
+            });
+        }
+        
+        function saveProgress() {
+            localStorage.setItem('completedSessions', JSON.stringify(completedSessions));
+            localStorage.setItem('customSessions', JSON.stringify(customSessions));
+        }
+        
+        function loadProgress() {
+            const saved = localStorage.getItem('completedSessions');
+            const customSaved = localStorage.getItem('customSessions');
+            if (saved) completedSessions = JSON.parse(saved);
+            if (customSaved) customSessions = JSON.parse(customSaved);
+        }
+        
+        function showNotification(message) {
+            const banner = document.getElementById('notificationBanner');
+            document.getElementById('notificationText').textContent = message;
+            banner.classList.add('show');
+            setTimeout(() => banner.classList.remove('show'), 5000);
+        }
+        
+        function closeNotification() {
+            document.getElementById('notificationBanner').classList.remove('show');
+        }
+        
+        function playNotification() {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('📚 Learning Sprint Update', {
+                    body: 'You completed a session! Keep the momentum going! 🚀',
+                    icon: '📚'
+                });
+            }
+        }
+        
+        function enableNotifications() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    showNotification('🔔 Notifications already enabled!');
+                    scheduleNotifications();
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            showNotification('🔔 Notifications enabled! Daily reminders set.');
+                            scheduleNotifications();
+                        }
+                    });
+                }
+            }
+        }
+        
+        function scheduleNotifications() {
+            const schedule = weeklyVariations[currentWeek];
+            schedule.forEach(session => {
+                const [hours, minutes] = session.time.split(':');
+                const now = new Date();
+                const sessionTime = new Date();
+                sessionTime.setHours(parseInt(hours), parseInt(minutes), 0);
+                
+                let timeUntil = sessionTime - now;
+                if (timeUntil < 0) timeUntil += 24 * 60 * 60 * 1000;
+                
+                setTimeout(() => {
+                    if ('Notification' in window) {
+                        new Notification(`🔔 Time for: ${session.topic}`, {
+                            body: `${session.duration} minutes | ${session.focus.substring(0, 50)}...`,
+                            tag: session.time,
+                            requireInteraction: true
+                        });
+                        playNotificationSound();
+                    }
+                }, timeUntil);
+            });
+        }
+        
+        function playNotificationSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        function openCustomScheduleModal() {
+            document.getElementById('customScheduleModal').classList.add('show');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+        
+        function addCustomSession() {
+            const time = document.getElementById('customTime').value;
+            const topic = document.getElementById('customTopic').value;
+            const duration = parseInt(document.getElementById('customDuration').value);
+            const type = document.getElementById('customType').value;
+            const notes = document.getElementById('customNotes').value;
+            
+            if (time && topic && duration) {
+                customSessions.push({
+                    time,
+                    topic,
+                    duration,
+                    type,
+                    focus: notes || 'Custom session',
+                    tips: 'Your custom addition'
+                });
+                saveProgress();
+                renderSchedule();
+                closeModal('customScheduleModal');
+                showNotification('✅ Custom session added!');
+                document.getElementById('customTime').value = '';
+                document.getElementById('customTopic').value = '';
+                document.getElementById('customDuration').value = '';
+                document.getElementById('customNotes').value = '';
+            } else {
+                alert('Please fill in all fields');
+            }
+        }
+        
+        function resetDay() {
+            if (confirm('Reset all progress for today? This cannot be undone.')) {
+                Object.keys(completedSessions).forEach(key => {
+                    if (key.startsWith(currentWeek + '-')) {
+                        delete completedSessions[key];
+                    }
+                });
+                saveProgress();
+                renderSchedule();
+                showNotification('🔄 Day reset. Ready to start fresh!');
+            }
+        }
+        
+        function exportSchedule() {
+            const schedule = [...weeklyVariations[currentWeek], ...customSessions];
+            let csv = 'Time,Topic,Duration (mins),Type,Focus Area\n';
+            schedule.forEach(s => {
+                csv += `"${s.time}","${s.topic}","${s.duration}","${s.type}","${s.focus}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `learning_schedule_week${currentWeek}.csv`;
+            a.click();
+            showNotification('📥 Schedule exported as CSV!');
+        }
+        
+        // Initialize
+        updateCurrentDate();
+        loadProgress();
+        renderSchedule();
+        
+        // Update current time every minute
+        setInterval(() => {
+            updateStats();
+        }, 60000);
+        
+        // Reset progress daily at midnight
+        function resetAtMidnight() {
+            const now = new Date();
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            
+            let timeUntilMidnight = tomorrow - now;
+            setTimeout(() => {
+                completedSessions = {};
+                saveProgress();
+                renderSchedule();
+                showNotification('🌙 New day! Your schedule has been reset. Keep going! 💪');
+                resetAtMidnight();
+            }, timeUntilMidnight);
+        }
+        resetAtMidnight();
+    </script>
+</body>
+</html>
