@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel & Financial Modeling Mastery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #16a085 0%, #27ae60 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            color: #16a085;
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .level-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .level-btn {
+            padding: 10px 20px;
+            border: 2px solid #16a085;
+            background: white;
+            color: #16a085;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .level-btn.active {
+            background: #16a085;
+            color: white;
+        }
+        
+        .level-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(22, 160, 133, 0.4);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #27ae60 0%, #16a085 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: #16a085;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0d4f38;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(22, 160, 133, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .schedule-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .session {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border-left: 5px solid #16a085;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .session:hover {
+            transform: translateX(5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+        
+        .session.basics { border-left-color: #16a085; }
+        .session.intermediate { border-left-color: #e67e22; }
+        .session.advanced { border-left-color: #c0392b; }
+        .session.project { border-left-color: #8e44ad; }
+        .session.completed { background: #f0fff0; opacity: 0.7; }
+        
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .level-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .level-tag.basics { background: #d5f4e6; color: #16a085; }
+        .level-tag.intermediate { background: #fdebd0; color: #d35400; }
+        .level-tag.advanced { background: #fadbd8; color: #c0392b; }
+        .level-tag.project { background: #ebdef0; color: #8e44ad; }
+        
+        .topic {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .duration {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .focus {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .tips {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+            border-left: 3px solid #27ae60;
+        }
+        
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            appearance: none;
+            border: 2px solid #16a085;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .checkbox:checked {
+            background: #16a085;
+            border-color: #16a085;
+        }
+        
+        .notification-banner {
+            background: #16a085;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .notification-banner.show {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-notification {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #16a085, #27ae60);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>💻 Excel & Financial Modeling</h1>
+                    <p>Investment Banking Technical Skills Mastery</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 14px; color: #666;">Today's Date</p>
+                    <p id="currentDate" style="font-size: 18px; font-weight: bold; color: #333;"></p>
+                </div>
+            </div>
+            
+            <div class="level-selector">
+                <span style="font-weight: 600; color: #333;">Select Level:</span>
+                <button class="level-btn active" onclick="setLevel('basics')">🌱 Basics</button>
+                <button class="level-btn" onclick="setLevel('intermediate')">📈 Intermediate</button>
+                <button class="level-btn" onclick="setLevel('advanced')">🔥 Advanced</button>
+                <button class="level-btn" onclick="setLevel('project')">🎯 Projects</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="completedCount">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCount">6</div>
+                    <div class="stat-label">Total Skills</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="progressPercent">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="skillLevel">Novice</div>
+                    <div class="stat-label">Level</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="notification-banner" id="notificationBanner">
+            <span id="notificationText"></span>
+            <button class="close-notification" onclick="closeNotification()">✕</button>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="enableNotifications()">🔔 Enable Notifications</button>
+            <button class="btn btn-secondary" onclick="resetLevel()">🔄 Reset Progress</button>
+            <button class="btn btn-secondary" onclick="exportSkills()">📥 Export Skills</button>
+        </div>
+        
+        <div class="schedule-grid" id="scheduleContainer"></div>
+    </div>
+    
+    <script>
+        const levels = {
+            basics: [
+                { topic: "Excel Fundamentals", duration: 120, level: "basics", focus: "Formulas, functions, absolute/relative references. Build a simple income statement.", tips: "SUM, IF, VLOOKUP are your friends. Practice until automatic." },
+                { topic: "Data Analysis & Cleaning", duration: 90, level: "basics", focus: "Remove duplicates, sort, filter. Pivot tables basics. Clean messy datasets.", tips: "Real data is always messy. Learn to clean it fast." },
+                { topic: "Charts & Visualization", duration: 90, level: "basics", focus: "Bar, line, pie charts. Formatting for presentations. Dashboard basics.", tips: "Banks love clean visuals. Learn to tell stories with data." },
+                { topic: "Named Ranges & Tools", duration: 60, level: "basics", focus: "Named ranges, conditional formatting, data validation. Solver intro.", tips: "These save hours of work on complex models." },
+                { topic: "Financial Statement Templates", duration: 120, level: "basics", focus: "Build P&L, Balance Sheet, Cash Flow templates from scratch.", tips: "Do this manually first. No copying templates." },
+                { topic: "Intro to Modeling Logic", duration: 90, level: "basics", focus: "How models flow: assumptions → calculations → outputs. Error checking.", tips: "Good models are logical, not complex." }
+            ],
+            intermediate: [
+                { topic: "Advanced Formulas", duration: 150, level: "intermediate", focus: "INDEX/MATCH, nested IFs, array formulas. Error handling (IFERROR).", tips: "VLOOKUP is outdated. Master INDEX/MATCH instead." },
+                { topic: "Build a DCF Model", duration: 180, level: "intermediate", focus: "Full DCF: revenue projections, margins, WACC, terminal value, sensitivity.", tips: "This is the most important model. Build 3 of them." },
+                { topic: "3-Statement Model", duration: 150, level: "intermediate", focus: "Link P&L, Balance Sheet, Cash Flow. Circular references. Balance checks.", tips: "Banks test this constantly. Make it perfect." },
+                { topic: "Sensitivity Analysis", duration: 120, level: "intermediate", focus: "Data tables (1-way & 2-way). Scenario analysis. What-if testing.", tips: "Show how assumptions change outputs. Critical for pitching." },
+                { topic: "Working Capital & Deferred Taxes", duration: 90, level: "intermediate", focus: "Days payable, receivable. Tax rate calculations. Impact on cash.", tips: "These details matter in real models." },
+                { topic: "Debt Schedule Modeling", duration: 120, level: "intermediate", focus: "Principal & interest calculations. Amortization schedules. Debt covenants.", tips: "Learn how debt moves through time." }
+            ],
+            advanced: [
+                { topic: "LBO Model Full Build", duration: 240, level: "advanced", focus: "Complete leveraged buyout model. Purchase price allocation. Returns analysis (IRR, MOIC).", tips: "This is PE interview gold. Master every detail." },
+                { topic: "M&A Model (Purchase Method)", duration: 180, level: "advanced", focus: "Accretion/dilution analysis. Synergy modeling. Deal impact on financials.", tips: "Real bankers build these daily." },
+                { topic: "Consolidated Model with Scenarios", duration: 180, level: "advanced", focus: "Multi-company consolidation. Different scenarios (bull, base, bear). Dynamic dashboards.", tips: "Advanced modeling requires clean, auditable logic." },
+                { topic: "Macro Linking (FX, Rates)", duration: 120, level: "advanced", focus: "Foreign exchange impacts. Interest rate sensitivity. Macro scenario analysis.", tips: "Global deals need macro sensitivity." },
+                { topic: "VBA Automation Intro", duration: 150, level: "advanced", focus: "Record macros. Write simple VBA. Automate repetitive tasks.", tips: "VBA saves weeks on complex models." },
+                { topic: "Model Documentation & Auditing", duration: 120, level: "advanced", focus: "Comment your work. Create audit trails. Version control for models.", tips: "Professional models are auditable by anyone." }
+            ],
+            project: [
+                { topic: "Real Company Valuation", duration: 300, level: "project", focus: "Pick a real public company. Build full DCF + comparable analysis. Create pitchbook.", tips: "This is your portfolio piece. Make it impressive." },
+                { topic: "LBO Case Study", duration: 300, level: "project", focus: "Analyze a real LBO deal. Understand purchase price. Calculate returns. Model scenarios.", tips: "Find deals in PE firm press releases." },
+                { topic: "M&A Deal Analysis", duration: 300, level: "project", focus: "Pick a real acquisition. Analyze both companies. Build accretion/dilution model. Synergy analysis.", tips: "Use actual 10-K data." },
+                { topic: "Pitch Book Creation", duration: 240, level: "project", focus: "Create a 15-slide pitch for a hypothetical M&A deal. Include all models, key metrics, visual story.", tips: "This is what real bankers do. Make it investment-grade." },
+                { topic: "Model Stress Testing", duration: 180, level: "project", focus: "Take a company. Build 3 scenarios. Stress test assumptions. Present findings.", tips: "Professional analysts think in scenarios." },
+                { topic: "Portfolio Submission", duration: 0, level: "project", focus: "Compile 3 best models into a clean portfolio. Write 1-page summary of each. Ready to send.", tips: "This gets you interviews." }
+            ]
+        };
+        
+        let currentLevel = 'basics';
+        let completedSkills = {};
+        
+        function formatDate(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        function updateCurrentDate() {
+            document.getElementById('currentDate').textContent = formatDate(new Date());
+        }
+        
+        function setLevel(level) {
+            currentLevel = level;
+            document.querySelectorAll('.level-btn').forEach((btn, idx) => {
+                const levels_arr = ['basics', 'intermediate', 'advanced', 'project'];
+                btn.classList.toggle('active', levels_arr[idx] === level);
+            });
+            renderSchedule();
+        }
+        
+        function renderSchedule() {
+            const schedule = levels[currentLevel];
+            const container = document.getElementById('scheduleContainer');
+            container.innerHTML = '';
+            
+            schedule.forEach((session, idx) => {
+                const sessionEl = document.createElement('div');
+                const sessionKey = `${currentLevel}-${idx}`;
+                const isCompleted = completedSkills[sessionKey];
+                
+                sessionEl.className = `session ${session.level} ${isCompleted ? 'completed' : ''}`;
+                sessionEl.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                        <div>
+                            <span class="level-tag ${session.level}">${session.level}</span>
+                            <div class="topic">${session.topic}</div>
+                            <div class="duration">${session.duration} minutes ${session.duration === 0 ? '(Capstone)' : ''}</div>
+                        </div>
+                        <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''} 
+                               onchange="toggleSkill('${sessionKey}', this.checked)">
+                    </div>
+                    <div class="focus">${session.focus}</div>
+                    <div class="tips">💡 ${session.tips}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                `;
+                container.appendChild(sessionEl);
+            });
+            
+            updateStats();
+        }
+        
+        function toggleSkill(sessionKey, completed) {
+            if (completed) {
+                completedSkills[sessionKey] = true;
+                playNotification();
+                showNotification('✅ Skill unlocked! You\'re getting better!');
+            } else {
+                delete completedSkills[sessionKey];
+            }
+            saveProgress();
+            updateStats();
+            renderSchedule();
+        }
+        
+        function updateStats() {
+            const completed = Object.keys(completedSkills).length;
+            const total = levels[currentLevel].length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            let skillLevel = 'Novice';
+            if (percentage === 100) skillLevel = currentLevel === 'basics' ? 'Expert' : currentLevel === 'intermediate' ? 'Master' : 'Legend';
+            else if (percentage >= 66) skillLevel = 'Advanced';
+            else if (percentage >= 33) skillLevel = 'Intermediate';
+            
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('progressPercent').textContent = percentage + '%';
+            document.getElementById('skillLevel').textContent = skillLevel;
+        }
+        
+        function saveProgress() {
+            localStorage.setItem('excelProgress', JSON.stringify(completedSkills));
+        }
+        
+        function loadProgress() {
+            const saved = localStorage.getItem('excelProgress');
+            if (saved) completedSkills = JSON.parse(saved);
+        }
+        
+        function showNotification(message) {
+            const banner = document.getElementById('notificationBanner');
+            document.getElementById('notificationText').textContent = message;
+            banner.classList.add('show');
+            setTimeout(() => banner.classList.remove('show'), 5000);
+        }
+        
+        function closeNotification() {
+            document.getElementById('notificationBanner').classList.remove('show');
+        }
+        
+        function playNotification() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        function enableNotifications() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    showNotification('🔔 Notifications already enabled!');
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            showNotification('🔔 Notifications enabled!');
+                        }
+                    });
+                }
+            }
+        }
+        
+        function resetLevel() {
+            if (confirm('Reset all progress for this level?')) {
+                Object.keys(completedSkills).forEach(key => {
+                    if (key.startsWith(currentLevel + '-')) {
+                        delete completedSkills[key];
+                    }
+                });
+                saveProgress();
+                renderSchedule();
+                showNotification('🔄 Progress reset. Keep learning!');
+            }
+        }
+        
+        function exportSkills() {
+            const completed = Object.keys(completedSkills).length;
+            const total = levels[currentLevel].length;
+            
+            let csv = 'Skill,Status,Duration (mins)\n';
+            levels[currentLevel].forEach((session, idx) => {
+                const key = `${currentLevel}-${idx}`;
+                const status = completedSkills[key] ? 'Mastered' : 'Learning';
+                csv += `"${session.topic}","${status}","${session.duration}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `excel_${currentLevel}_skills.csv`;
+            a.click();
+            showNotification('📥 Skills exported!');
+        }
+        
+        // Initialize
+        updateCurrentDate();
+        loadProgress();
+        renderSchedule();
+    </script>
+</body>
+</html>

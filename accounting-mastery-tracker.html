@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting & CFA L1 Mastery Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .header h1 {
+            color: #1e3c72;
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .module-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .module-btn {
+            padding: 10px 20px;
+            border: 2px solid #2a5298;
+            background: white;
+            color: #2a5298;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .module-btn.active {
+            background: #2a5298;
+            color: white;
+        }
+        
+        .module-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1e3c72;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .schedule-grid {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .session {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border-left: 5px solid #2a5298;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .session:hover {
+            transform: translateX(5px);
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+        
+        .session.accounting { border-left-color: #2a5298; }
+        .session.cfa { border-left-color: #e74c3c; }
+        .session.practice { border-left-color: #f39c12; }
+        .session.review { border-left-color: #27ae60; }
+        .session.completed { background: #f0f7ff; opacity: 0.7; }
+        
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .time {
+            font-weight: 700;
+            color: #2a5298;
+            font-size: 16px;
+        }
+        
+        .topic {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .duration {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .focus {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        
+        .tips {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+            border-left: 3px solid #f39c12;
+        }
+        
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            appearance: none;
+            border: 2px solid #2a5298;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+        
+        .checkbox:checked {
+            background: #2a5298;
+            border-color: #2a5298;
+        }
+        
+        .notification-banner {
+            background: #2a5298;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .notification-banner.show {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-notification {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2a5298, #1e3c72);
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>📊 Accounting & CFA L1 Mastery</h1>
+                    <p>Financial Analysis & Investment Banking Foundation</p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 14px; color: #666;">Today's Date</p>
+                    <p id="currentDate" style="font-size: 18px; font-weight: bold; color: #333;"></p>
+                </div>
+            </div>
+            
+            <div class="module-selector">
+                <span style="font-weight: 600; color: #333;">Select Module:</span>
+                <button class="module-btn active" onclick="setModule('accounting')">📚 Accounting</button>
+                <button class="module-btn" onclick="setModule('cfa')">🎯 CFA L1</button>
+                <button class="module-btn" onclick="setModule('analysis')">📈 Analysis</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="completedCount">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalCount">12</div>
+                    <div class="stat-label">Total Topics</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="progressPercent">0%</div>
+                    <div class="stat-label">Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="masteryLevel">Beginner</div>
+                    <div class="stat-label">Level</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="notification-banner" id="notificationBanner">
+            <span id="notificationText"></span>
+            <button class="close-notification" onclick="closeNotification()">✕</button>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="enableNotifications()">🔔 Enable Notifications</button>
+            <button class="btn btn-secondary" onclick="resetDay()">🔄 Reset Progress</button>
+            <button class="btn btn-secondary" onclick="exportProgress()">📥 Export Progress</button>
+        </div>
+        
+        <div class="schedule-grid" id="scheduleContainer"></div>
+    </div>
+    
+    <script>
+        const accountingModule = [
+            { topic: "Balance Sheet Mastery", duration: 90, type: "accounting", focus: "Assets, Liabilities, Equity structure. Create 5 balance sheets from scratch.", tips: "Hand-write each one. Understand the identity: A = L + E" },
+            { topic: "Income Statement Deep Dive", duration: 90, type: "accounting", focus: "Revenue → COGS → Operating Income → Net Income. Real company examples.", tips: "Analyze 3 companies' income statements. Spot trends." },
+            { topic: "Cash Flow Statement Analysis", duration: 120, type: "accounting", focus: "Operating, Investing, Financing cash flows. Why it matters for valuations.", tips: "Free cash flow = Operating CF - CapEx. This is critical." },
+            { topic: "Journal Entries & T-Accounts", duration: 120, type: "practice", focus: "50 journal entry problems. Debits & Credits until muscle memory.", tips: "Use the accounting equation check: Assets = Liabilities + Equity" },
+            { topic: "Financial Ratios Masterclass", duration: 90, type: "analysis", focus: "Liquidity, Profitability, Leverage, Efficiency ratios. Calculate & interpret.", tips: "Ratios tell stories. High debt = risky. High ROE = efficient." },
+            { topic: "Consolidation & Elimination", duration: 120, type: "accounting", focus: "Parent-subsidiary relationships. Elimination entries. Goodwill.", tips: "This is advanced. Practice 3-5 consolidation problems." }
+        ];
+        
+        const cfaModule = [
+            { topic: "CFA Ethics & Standards", duration: 90, type: "cfa", focus: "Code of ethics, conflicts, insider trading, fiduciary duty. 10 ethical scenarios.", tips: "Memorize the CFA Code. Banks test this heavily." },
+            { topic: "Quantitative Methods Basics", duration: 120, type: "cfa", focus: "Probability, statistics, time value of money. NPV & IRR calculations.", tips: "These formulas appear everywhere in finance." },
+            { topic: "Economics for Investors", duration: 90, type: "cfa", focus: "Microeconomics, macroeconomics, supply-demand. How it affects valuations.", tips: "Understand GDP, inflation, interest rates impact on deals." },
+            { topic: "Financial Reporting Standards", duration: 120, type: "cfa", focus: "IFRS vs GAAP differences. Revenue recognition. Lease accounting.", tips: "This affects how companies report earnings & valuations." },
+            { topic: "Corporate Finance Essentials", duration: 90, type: "cfa", focus: "Capital structure, cost of capital, dividend policy. M&A fundamentals.", tips: "Foundation for investment banking work." },
+            { topic: "Portfolio Management Intro", duration: 90, type: "cfa", focus: "Risk-return relationship, asset allocation, performance evaluation.", tips: "Understand why diversification matters." }
+        ];
+        
+        const analysisModule = [
+            { topic: "Valuation Methods: DCF", duration: 150, type: "analysis", focus: "Build full DCF model. Revenue projections → WACC → Terminal value.", tips: "Practice with 2 real companies. Sensitivity analysis required." },
+            { topic: "Comparable Company Analysis", duration: 120, type: "analysis", focus: "EV/EBITDA, P/E ratios. Create trading multiples. Peer benchmarking.", tips: "Find 5 comparable companies. Build valuation ranges." },
+            { topic: "Precedent Transactions Review", duration: 90, type: "practice", focus: "Historical M&A deals. Calculate deal multiples. Understand synergies.", tips: "Use real deal data. Understand what premium buyers paid." },
+            { topic: "LBO Model Fundamentals", duration: 150, type: "analysis", focus: "Build a leveraged buyout model. Debt schedule. Returns calculation.", tips: "This is advanced. Focus on the mechanics, not perfection." }
+        ];
+        
+        const modules = {
+            accounting: accountingModule,
+            cfa: cfaModule,
+            analysis: analysisModule
+        };
+        
+        let currentModule = 'accounting';
+        let completedTopics = {};
+        
+        function formatDate(date) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('en-US', options);
+        }
+        
+        function updateCurrentDate() {
+            document.getElementById('currentDate').textContent = formatDate(new Date());
+        }
+        
+        function setModule(module) {
+            currentModule = module;
+            document.querySelectorAll('.module-btn').forEach((btn, idx) => {
+                const modules = ['accounting', 'cfa', 'analysis'];
+                btn.classList.toggle('active', modules[idx] === module);
+            });
+            renderSchedule();
+        }
+        
+        function renderSchedule() {
+            const schedule = modules[currentModule];
+            const container = document.getElementById('scheduleContainer');
+            container.innerHTML = '';
+            
+            schedule.forEach((session, idx) => {
+                const sessionEl = document.createElement('div');
+                const sessionKey = `${currentModule}-${idx}`;
+                const isCompleted = completedTopics[sessionKey];
+                
+                sessionEl.className = `session ${session.type} ${isCompleted ? 'completed' : ''}`;
+                sessionEl.innerHTML = `
+                    <div class="session-header">
+                        <div>
+                            <div class="topic">${session.topic}</div>
+                            <div class="duration">${session.duration} minutes</div>
+                        </div>
+                        <input type="checkbox" class="checkbox" ${isCompleted ? 'checked' : ''} 
+                               onchange="toggleTopic('${sessionKey}', this.checked)">
+                    </div>
+                    <div class="focus">${session.focus}</div>
+                    <div class="tips">💡 ${session.tips}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                `;
+                container.appendChild(sessionEl);
+            });
+            
+            updateStats();
+        }
+        
+        function toggleTopic(sessionKey, completed) {
+            if (completed) {
+                completedTopics[sessionKey] = true;
+                playNotification();
+                showNotification('✅ Topic mastered! Great progress!');
+            } else {
+                delete completedTopics[sessionKey];
+            }
+            saveProgress();
+            updateStats();
+            renderSchedule();
+        }
+        
+        function updateStats() {
+            const completed = Object.keys(completedTopics).length;
+            const total = modules[currentModule].length;
+            const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+            
+            let level = 'Beginner';
+            if (percentage >= 75) level = 'Advanced';
+            else if (percentage >= 50) level = 'Intermediate';
+            else if (percentage >= 25) level = 'Developing';
+            
+            document.getElementById('completedCount').textContent = completed;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('progressPercent').textContent = percentage + '%';
+            document.getElementById('masteryLevel').textContent = level;
+        }
+        
+        function saveProgress() {
+            localStorage.setItem('accountingProgress', JSON.stringify(completedTopics));
+        }
+        
+        function loadProgress() {
+            const saved = localStorage.getItem('accountingProgress');
+            if (saved) completedTopics = JSON.parse(saved);
+        }
+        
+        function showNotification(message) {
+            const banner = document.getElementById('notificationBanner');
+            document.getElementById('notificationText').textContent = message;
+            banner.classList.add('show');
+            setTimeout(() => banner.classList.remove('show'), 5000);
+        }
+        
+        function closeNotification() {
+            document.getElementById('notificationBanner').classList.remove('show');
+        }
+        
+        function playNotification() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        function enableNotifications() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'granted') {
+                    showNotification('🔔 Notifications already enabled!');
+                } else if (Notification.permission !== 'denied') {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            showNotification('🔔 Notifications enabled!');
+                        }
+                    });
+                }
+            }
+        }
+        
+        function resetDay() {
+            if (confirm('Reset all progress? This cannot be undone.')) {
+                completedTopics = {};
+                saveProgress();
+                renderSchedule();
+                showNotification('🔄 Progress reset. Start fresh!');
+            }
+        }
+        
+        function exportProgress() {
+            const completed = Object.keys(completedTopics).length;
+            const total = modules[currentModule].length;
+            const percentage = Math.round((completed / total) * 100);
+            
+            let csv = 'Topic,Status,Duration (mins)\n';
+            modules[currentModule].forEach((session, idx) => {
+                const key = `${currentModule}-${idx}`;
+                const status = completedTopics[key] ? 'Completed' : 'Pending';
+                csv += `"${session.topic}","${status}","${session.duration}"\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentModule}_progress.csv`;
+            a.click();
+            showNotification('📥 Progress exported!');
+        }
+        
+        // Initialize
+        updateCurrentDate();
+        loadProgress();
+        renderSchedule();
+    </script>
+</body>
+</html>
